@@ -10,18 +10,18 @@ variables:
 
 build-ci-docker:
   stage: ci
-  tags:
-    - docker-build
+  tags: [docker-build, VM]
+
   script:
     - docker build -t ${IMG_NAME}_ci:ci-${CI_COMMIT_REF_NAME} --build-arg NX_USERNAME=${NX_USERNAME} --build-arg NX_PERSONAL_ACCESS_TOKEN=${NX_PERSONAL_ACCESS_TOKEN} -f Dockerfile ${BUILD_CONTEXT}
     - docker run --rm -u $(id -u):$(id -g) --hostname localhost.localdomain --mac-address 86:8a:dd:8d:51:a8 -t ${IMG_NAME}_ci:ci-${CI_COMMIT_REF_NAME} bash -c 'lmgrd;sleep 1;nxpython --version'
 
 build-deploy:
   stage: deploy
-  tags:
-    - docker-build
+  tags: [docker-build, VM]
   only:
     - tags
+
   script:
     - docker tag ${IMG_NAME}_ci:ci-${CI_COMMIT_REF_NAME} ${REG_HOST}/${IMG_NAME}:$CI_COMMIT_TAG 
     - docker image tag ${REG_HOST}/${IMG_NAME}:$CI_COMMIT_TAG ${REG_HOST}/${IMG_NAME}:latest
@@ -30,7 +30,7 @@ build-deploy:
 
 remove-tmp-img:
   stage: rm
-  tags:
-    - docker-build
+  tags: [docker-build, VM]
+
   script:
     - docker image rm ${IMG_NAME}_ci:ci-${CI_COMMIT_REF_NAME}
